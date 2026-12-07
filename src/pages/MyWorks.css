@@ -1,0 +1,152 @@
+.myworks-page {
+  min-height: 100vh;
+  background-color: var(--backgroundColor);
+  padding: 80px 40px;
+  box-sizing: border-box;
+}
+
+.myworks-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.back-button {
+  display: inline-block;
+  color: var(--accentColor);
+  text-decoration: none;
+  font-size: 16px;
+  margin-bottom: 30px;
+  transition: all 0.3s ease;
+  padding: 10px 20px;
+  border: 1px solid var(--accentColor);
+  border-radius: 30px;
+}
+
+.back-button:hover {
+  background: var(--accentColor);
+  color: #000;
+}
+
+.myworks-header h1 {
+  font-size: 70px;
+  font-weight: 500;
+  margin-bottom: 15px;
+  color: #fff;
+}
+
+.myworks-header h1 span {
+  color: var(--accentColor);
+}
+
+.myworks-header p {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.myworks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 30px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.myworks-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.myworks-card:hover {
+  transform: translateY(-10px);
+  border-color: var(--accentColor);
+  box-shadow: 0 20px 40px rgba(194, 164, 255, 0.15);
+}
+
+.myworks-card-number {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  font-size: 14px;
+  color: var(--accentColor);
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 5px 12px;
+  border-radius: 20px;
+  z-index: 1;
+}
+
+.myworks-card-image {
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+}
+
+.myworks-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.myworks-card:hover .myworks-card-image img {
+  transform: scale(1.05);
+}
+
+.myworks-card-info {
+  padding: 25px;
+}
+
+.myworks-card-info h3 {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: #fff;
+}
+
+.myworks-card-category {
+  font-size: 14px;
+  color: var(--accentColor);
+  margin-bottom: 12px;
+}
+
+.myworks-card-description {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
+.myworks-card-tech {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.5;
+}
+
+/* Responsive */
+@media only screen and (max-width: 768px) {
+  .myworks-page {
+    padding: 60px 20px;
+  }
+
+  .myworks-header h1 {
+    font-size: 45px;
+  }
+
+  .myworks-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.case-study{max-width:1100px;margin:auto;color:#eae5ec;user-select:text;}.case-study h1{font-size:clamp(42px,7vw,80px);line-height:1.05;margin:10px 0;}.case-study h2{font-size:clamp(22px,3vw,34px);font-weight:500;}.case-study p,.case-study li{font-size:17px;line-height:1.75;color:#d8cfe0;}.case-study section{margin:40px 0;border-top:1px solid #363036;padding-top:12px;}.case-study li{margin:9px 0;}.case-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:32px 0;}.case-metrics>div{border:1px solid #42364f;padding:22px;border-radius:12px;background:#17101e;}.case-metrics strong{font-size:36px;color:var(--accentColor);}.case-metrics h3{margin:5px 0;}.case-metrics p{font-size:13px;margin:0;}.case-image{width:100%;border-radius:12px;}.case-flow{display:flex;flex-wrap:wrap;gap:12px;}.case-flow span{padding:12px;border:1px solid #534166;border-radius:8px;}.case-study .back-button{margin-right:12px;}.myworks-card-description{font-size:16px;}.myworks-card-tech{color:#c6b9d0;font-size:14px;}
+
+@media(max-width:450px){.case-metrics{grid-template-columns:1fr;}.case-study{padding:45px 20px;}.case-study h1{overflow-wrap:anywhere;}}
+.project-index,.case-v4{padding-top:112px;}.project-index-grid{max-width:1100px;display:grid;gap:24px;margin:0 auto;}.project-index .selected-card{min-height:330px;}.case-v4{max-width:1060px;}.case-v4 h1 span{color:var(--accentColor);}.case-v4 h1{letter-spacing:-.06em;}.case-v4 .case-kicker,.case-kicker{font-size:12px;letter-spacing:.12em;color:var(--accentColor);font-weight:600;}.case-v4 .case-subtitle{font-size:clamp(21px,3vw,30px);color:#d7cbe4;line-height:1.25;}.case-v4 .case-hook{font-size:clamp(20px,2.3vw,28px);font-weight:500;line-height:1.4;color:#f0e9f8;max-width:800px;}.case-v4 h2{letter-spacing:-.035em;line-height:1.2;margin:12px 0 20px;}.case-v4 section{margin:45px 0;}.case-figure{margin:30px 0 44px;border:1px solid #ffffff16;border-radius:14px;overflow:hidden;background:#15101d;}.case-figure img{display:block;width:100%;max-height:420px;object-fit:contain;}.case-figure figcaption{padding:12px 18px;font-size:12px;color:#c4b6d2;}.case-decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}.case-decisions article{background:#17101f;border:1px solid #ffffff20;border-radius:12px;padding:20px;}.case-decisions h3{margin:6px 0 12px;font-size:20px;font-weight:550;}.case-decisions p{font-size:16px;margin:0;}.case-flow{gap:10px;}.case-flow span{flex:1;min-width:120px;background:#1c1424;font-size:15px;line-height:1.4;}.case-flow small{display:block;margin-bottom:5px;color:var(--accentColor);}.case-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}.case-tags span{border:1px solid #ffffff20;border-radius:6px;padding:6px 10px;font-size:13px;color:#ded0ed;}.case-challenge{border-left:3px solid var(--accentColor);padding:12px 20px;background:#c2a4ff0a;}.case-challenge p{margin:0;}.case-actions{display:flex;gap:10px;flex-wrap:wrap;}.case-actions .back-button{margin:0;}.case-study li::marker{color:var(--accentColor);}
+@media(max-width:768px){.case-v4,.project-index{padding-top:120px;}.case-decisions{grid-template-columns:1fr;}.case-v4 .case-flow span{min-width:100px;}.case-v4 p,.case-v4 li{font-size:16px;}.case-v4 .case-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.case-v4 .case-metrics>div{padding:14px;}.case-v4 .case-metrics strong{font-size:27px;}.case-v4 .case-metrics h3{font-size:14px;}.case-v4 .case-metrics p{font-size:12px;}}
+@media(max-width:350px){.case-v4 .case-metrics{grid-template-columns:1fr;}}

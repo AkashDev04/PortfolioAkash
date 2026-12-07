@@ -1,0 +1,89 @@
+.header {
+  display: flex;
+  max-width: var(--cMaxWidth);
+  width: var(--cWidth);
+  justify-content: space-between;
+  padding: 15px 0px;
+  margin-bottom: -80px;
+  box-sizing: border-box;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  z-index: 9999;
+}
+.header ul {
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  column-gap: 20px;
+  row-gap: 6px;
+  align-items: end;
+}
+.header ul li {
+  margin-left: 0px;
+  letter-spacing: 0.8px;
+  color: #ccc;
+  font-weight: 600;
+  cursor: pointer;
+}
+.navbar-connect {
+  position: absolute;
+  display: none;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+}
+.navbar-title {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+}
+@media only screen and (min-width: 500px) {
+  .header {
+    padding: 20px 0px;
+  }
+  .header ul {
+    flex-direction: row;
+    align-items: center;
+    font-size: 14px;
+  }
+  .header ul li {
+    color: #eae5ec;
+  }
+  .navbar-title {
+    font-size: 16px;
+  }
+}
+@media only screen and (min-width: 900px) {
+  .navbar-connect {
+    display: block;
+  }
+}
+@media only screen and (min-width: 1200px) {
+  .header {
+    padding: 35px 0px;
+  }
+  .header ul {
+    column-gap: 80px;
+    font-size: 16px;
+  }
+  .navbar-connect {
+    font-size: 16px;
+  }
+  .navbar-title {
+    font-size: 18px;
+  }
+}
+/* Restore the earlier portfolio header layout, above the original scene. */
+.header.recruiter-header{left:0;transform:none;width:100%;max-width:none;margin:0;padding:0;background:#0b080ce8;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff14;z-index:9999;}
+.recruiter-nav{width:min(1320px,calc(100% - 72px));height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 auto;}
+.recruiter-brand{font-size:30px;font-weight:800;letter-spacing:-2px;line-height:1;}.recruiter-brand span{color:var(--accentColor);}
+.recruiter-nav-links{display:flex;gap:clamp(18px,3vw,35px);align-items:center;}.recruiter-nav-links a{font-size:14px;font-weight:500;position:relative;color:#d6cddd;}.recruiter-nav-links a:after{content:'';height:1px;position:absolute;bottom:-7px;left:0;right:0;background:var(--accentColor);transform:scaleX(0);transition:transform .25s;}.recruiter-nav-links a:hover,.recruiter-nav-links a[aria-current]{color:#f6eeff;}.recruiter-nav-links a:hover:after,.recruiter-nav-links a[aria-current]:after{transform:scaleX(1);}.recruiter-resume{font-size:13px;border:1px solid #665177;padding:9px 15px;border-radius:7px;color:var(--accentColor);white-space:nowrap;transition:background .2s;}.recruiter-resume:hover{background:#281b36;}
+@media(max-width:650px){.recruiter-nav{width:calc(100% - 32px);height:auto;min-height:58px;flex-wrap:wrap;gap:7px;padding:10px 0;}.recruiter-brand{font-size:26px;}.recruiter-nav-links{order:3;width:100%;justify-content:space-between;gap:6px;padding:3px 0 5px;}.recruiter-nav-links a{font-size:12px;}.recruiter-resume{font-size:12px;padding:6px 10px;}}
