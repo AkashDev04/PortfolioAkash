@@ -49,9 +49,10 @@ const Scene = () => {
       if (width <= 0 || height <= 0) return;
       camera.aspect = width / height;
       if (profile.compact) {
-        // Frame a roughly 3.25-world-unit-wide portrait. The head stays wide
-        // even on tall, narrow screens; shoulders are intentionally cropped.
-        camera.zoom = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect / 3.25;
+        // Fit both dimensions of the first-fold portrait without changing DPR.
+        // Preserve the close-up on tall phones and protect the head on short ones.
+        const portraitWidth = Math.max(3.25, 3.65 * camera.aspect);
+        camera.zoom = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect / portraitWidth;
       }
       renderer.setSize(width, height);
       camera.updateProjectionMatrix();

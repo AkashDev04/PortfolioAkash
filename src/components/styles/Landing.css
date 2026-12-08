@@ -691,3 +691,49 @@ h2.landing-info-h2 {
   .landing-info { position:relative; z-index:10; margin-top:-12px; }
 }
 @media (max-width:350px) { .hero-avatar-slot { height:clamp(350px,115vw,405px); } }
+
+/* V8 — compact first fold only. Keep the desktop design and GPU quality unchanged.
+   The portrait uses the available container width (not 100vw inside padding).
+   Reserve measured space for the fixed header, introduction and complete role. */
+@media (max-width: 1024px) {
+  .landing-container {
+    width: 100%; max-width: 740px; box-sizing: border-box;
+    padding: calc(var(--hero-header-height, 88px) + 12px) 0 30px !important;
+    gap: 6px;
+  }
+  .landing-intro, .landing-info {
+    box-sizing: border-box; flex: none;
+    padding-inline: 16px !important;
+  }
+  .landing-intro { padding-top: 0; margin: 0; }
+  .hero-availability { font-size: 11px; padding: 5px 9px; margin: 0 0 6px; }
+  .landing-intro h2 { font-size: clamp(18px, 4.5vw, 24px); line-height: 1.25; }
+  .landing-intro h1 { font-size: clamp(30px, 8.3vw, 48px) !important; line-height: 1.05 !important; }
+  .hero-location { font-size: 12px; line-height: 1.4; margin: 5px 0 0; }
+  .hero-avatar-slot {
+    align-self: center; width: 100%; max-width: 550px;
+    height: clamp(160px, calc(100vh - var(--hero-header-height, 88px) - var(--hero-fold-content, 194px) - 40px), 650px);
+    height: clamp(160px, calc(100svh - var(--hero-header-height, 88px) - var(--hero-fold-content, 194px) - 40px), 650px);
+    margin: 0; flex: none; overflow: hidden;
+  }
+  .hero-avatar-slot .character-container,
+  .hero-avatar-slot .character-model {
+    inset: 0; width: 100%; height: 100%; max-width: none; margin: 0;
+    transform: none;
+  }
+  .hero-avatar-slot .character-model canvas { display: block; width: 100%; height: 100%; margin: 0; }
+  .landing-info { margin: 0; gap: 4px; padding-bottom: 0; }
+  .landing-info h3 { margin: 0; font-size: 13px; line-height: 1.3; }
+  .landing-info h2.hero-role {
+    font-size: clamp(28px, 7.6vw, 46px) !important;
+    line-height: 1.13 !important;
+  }
+  .hero-focus { margin: 12px auto 8px; }
+}
+/* On shorter phones use one line for the name to preserve the portrait area. */
+@media (max-width: 650px) and (max-height: 700px) {
+  .landing-intro h1 { font-size: clamp(25px, 7.2vw, 34px) !important; }
+  .landing-intro h1 br { display: none !important; }
+  .landing-intro h1 .hero-name-part:last-child { margin-left: .22em; }
+}
+/* Short landscape windows can scroll; do not crush or clip the avatar. */
