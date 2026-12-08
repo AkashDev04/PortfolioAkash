@@ -14,6 +14,7 @@ import BeyondCode from "./BeyondCode";
 import { setAllTimeline } from "./utils/GsapScroll";
 import setSplitText, { clearSplitText } from "./utils/splitText";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLoading } from "../context/LoadingProvider";
 import { compactQuery, reducedMotionQuery, deviceHints, prefersStaticAvatar } from "./Character/utils/renderProfile";
 import { initialFX } from "./utils/initialFX";
@@ -95,8 +96,12 @@ const MainContainer = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     if (isLoading) return;
-    const timer = window.setTimeout(initialFX, 50);
-    return () => window.clearTimeout(timer);
+    let cleanup: (() => void) | undefined;
+    const timer = window.setTimeout(() => {
+      cleanup = initialFX();
+      ScrollTrigger.refresh();
+    }, 50);
+    return () => { window.clearTimeout(timer); cleanup?.(); };
   }, [isLoading]);
 
   const avatar = !staticAvatar && shouldRenderCharacter ? children : null;
@@ -104,7 +109,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
     <div className="container-main">
       {!compact && !staticAvatar && <Cursor />}
       <Navbar />
-      <SocialIcons />
+      {!compact && <SocialIcons />}
       {!compact && avatar}
       <div className="container-main">
         <Landing staticAvatar={staticAvatar}>{compact ? avatar : null}</Landing>

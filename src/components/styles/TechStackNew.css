@@ -239,3 +239,20 @@
     margin-top: 3px;
   }
 }
+
+.techstack-content { box-sizing:border-box; }
+@media (min-width:1025px) {
+  .techstack-item { width:65px; height:75px; }
+  .techstack-item span { font-size:11px; white-space:normal; max-width:100%; line-height:1.2; }
+  .techstack-item img { width:30px; height:30px; }
+}
+@media (max-width:1024px) {
+  .techstack-new { min-height:0; padding:65px 0; box-sizing:border-box; }
+  .techstack-content { width:min(100%,740px); padding:0 20px; }
+  .techstack-content h2 { font-size:clamp(34px,8vw,52px); line-height:1.15; margin:0 0 30px; }
+  .techstack-row { width:100%; gap:8px; }
+  .techstack-item { box-sizing:border-box; width:68px; min-height:72px; height:auto; padding:6px 3px; }
+  .techstack-item span { font-size:11px; line-height:1.2; max-width:100%; white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+  .techstack-item img { width:24px; height:24px; flex-shrink:0; }
+  .tech-category-legend { font-size:13px !important; }
+}

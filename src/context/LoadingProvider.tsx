@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import Loading from "../components/Loading";
-import { prefersStaticAvatar } from "../components/Character/utils/renderProfile";
+
 
 interface LoadingType {
   isLoading: boolean;
@@ -18,11 +18,7 @@ interface LoadingType {
 export const LoadingContext = createContext<LoadingType | null>(null);
 
 export const LoadingProvider = ({ children }: PropsWithChildren) => {
-  const [isLoading, setIsLoading] = useState(() => {
-    // Skip loading on mobile
-    if (window.innerWidth <= 1024 || prefersStaticAvatar()) return false;
-    return true;
-  });
+  const [isLoading, setIsLoading] = useState(true);
   const [loading, updateLoading] = useState(0);
   const setLoading = useCallback((percent: number) => updateLoading(previous => Math.max(previous, Math.min(100, percent))), []);
 
@@ -32,10 +28,14 @@ export const LoadingProvider = ({ children }: PropsWithChildren) => {
     setLoading,
   };
   useEffect(() => {
-    if (window.innerWidth <= 1024) return;
-    const timer = window.setTimeout(() => setLoading(100), 12000);
+    const timer = window.setTimeout(() => setLoading(100), 20000);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('portfolio-loading', isLoading);
+    return () => document.documentElement.classList.remove('portfolio-loading');
+  }, [isLoading]);
 
   return (
     <LoadingContext.Provider value={value as LoadingType}>

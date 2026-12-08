@@ -87,3 +87,9 @@
 .recruiter-brand{font-size:30px;font-weight:800;letter-spacing:-2px;line-height:1;}.recruiter-brand span{color:var(--accentColor);}
 .recruiter-nav-links{display:flex;gap:clamp(18px,3vw,35px);align-items:center;}.recruiter-nav-links a{font-size:14px;font-weight:500;position:relative;color:#d6cddd;}.recruiter-nav-links a:after{content:'';height:1px;position:absolute;bottom:-7px;left:0;right:0;background:var(--accentColor);transform:scaleX(0);transition:transform .25s;}.recruiter-nav-links a:hover,.recruiter-nav-links a[aria-current]{color:#f6eeff;}.recruiter-nav-links a:hover:after,.recruiter-nav-links a[aria-current]:after{transform:scaleX(1);}.recruiter-resume{font-size:13px;border:1px solid #665177;padding:9px 15px;border-radius:7px;color:var(--accentColor);white-space:nowrap;transition:background .2s;}.recruiter-resume:hover{background:#281b36;}
 @media(max-width:650px){.recruiter-nav{width:calc(100% - 32px);height:auto;min-height:58px;flex-wrap:wrap;gap:7px;padding:10px 0;}.recruiter-brand{font-size:26px;}.recruiter-nav-links{order:3;width:100%;justify-content:space-between;gap:6px;padding:3px 0 5px;}.recruiter-nav-links a{font-size:12px;}.recruiter-resume{font-size:12px;padding:6px 10px;}}
+
+/* Reading progress follows the actual document scroll, including GSAP pin spacing. */
+.header-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: #c2a4ff12; pointer-events: none; }
+.header-progress > div { height: 100%; width: 100%; transform: scaleX(0); transform-origin: left center; background: linear-gradient(90deg,#8854e7,#c2a4ff,#f0c9ff); box-shadow: 0 0 9px #c2a4ff80; }
+@media (min-width: 1025px) { .recruiter-nav-links a,.recruiter-resume { font-size: 15px; } }
+@media (max-width: 650px) { .recruiter-nav { box-sizing: border-box; width: calc(100% - 28px); } .recruiter-nav-links { gap: 4px; } .recruiter-nav-links a { font-size: clamp(11px,3.2vw,13px); white-space: nowrap; } }

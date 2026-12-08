@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import "./App.css";
 
@@ -9,7 +9,15 @@ const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 
 function RouteScroll() {
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); if (pathname !== "/") document.body.style.overflowY = "auto"; }, [pathname]);
+  useLayoutEffect(() => {
+    const old = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => { window.history.scrollRestoration = old; };
+  }, []);
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.body.style.overflowY = pathname === '/' ? 'hidden' : 'auto';
+  }, [pathname]);
   return null;
 }
 import { LoadingProvider } from "./context/LoadingProvider";

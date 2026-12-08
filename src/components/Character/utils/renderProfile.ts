@@ -12,15 +12,7 @@ export function prefersStaticAvatar() {
 }
 export function getRenderProfile() {
   const compact = window.matchMedia(compactQuery).matches;
-  const touch = window.matchMedia('(pointer: coarse)').matches;
-  const hints = deviceHints();
-  // Missing hardware hints are not evidence of an incapable device (e.g. Safari).
-  const conservative = (hints.deviceMemory !== undefined && hints.deviceMemory <= 2) ||
-    (hints.hardwareConcurrency > 0 && hints.hardwareConcurrency <= 2);
-  const lightweight = compact || touch || conservative;
-  return {
-    compact, lightweight,
-    maxDpr: lightweight ? (conservative ? 1 : 1.5) : 2,
-    fps: lightweight ? (conservative ? 24 : 30) : 60,
-  };
+  // Keep the same rendering quality on both layouts. Save work when offscreen,
+  // rather than downscaling the visible avatar.
+  return { compact, maxDpr: compact ? 3 : 2, fps: 60 };
 }

@@ -1,159 +1,50 @@
-import { useEffect, useRef } from "react";
-import "./styles/WhatIDo.css";
+import { useEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { config } from "../config";
+import "./styles/WhatIDo.css";
 
 const WhatIDo = () => {
-  const containerRef = useRef<(HTMLDivElement | null)[]>([]);
-  const setRef = (el: HTMLDivElement | null, index: number) => {
-    containerRef.current[index] = el;
-  };
+  const cards = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const [revealed, setRevealed] = useState(false);
   useEffect(() => {
-    if (ScrollTrigger.isTouch) {
-      containerRef.current.forEach((container) => {
-        if (container) {
-          container.classList.remove("what-noTouch");
-          container.addEventListener("click", () => handleClick(container));
-        }
-      });
+    const target = cards.current;
+    if (!target || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setRevealed(true); return;
     }
-    return () => {
-      containerRef.current.forEach((container) => {
-        if (container) {
-          container.removeEventListener("click", () => handleClick(container));
-        }
-      });
-    };
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setRevealed(true); observer.disconnect();
+      }
+    }, { threshold: 0.12 });
+    observer.observe(target);
+    return () => observer.disconnect();
   }, []);
+  const skills = [config.skills.develop, config.skills.design];
   return (
-    <div className="whatIDO">
+    <div className={`whatIDO${revealed ? ' what-revealed' : ''}`}>
       <div className="what-box">
-        <h2 className="title">
-          W<span className="hat-h2">HAT</span>
-          <div>
-            &nbsp;I<span className="do-h2"> DO</span>
-          </div>
-        </h2>
+        <h2 className="title what-title"><span>W<span className="hat-h2">HAT</span></span><span>I<span className="do-h2"> DO</span></span></h2>
       </div>
       <div className="what-box">
-        <div className="what-box-in">
-          <div className="what-border2">
-            <svg width="100%">
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="100%"
-                stroke="white"
-                strokeWidth="2"
-                strokeDasharray="7,7"
-              />
-              <line
-                x1="100%"
-                y1="0"
-                x2="100%"
-                y2="100%"
-                stroke="white"
-                strokeWidth="2"
-                strokeDasharray="7,7"
-              />
-            </svg>
-          </div>
-          <div
-            className="what-content what-noTouch"
-            ref={(el) => setRef(el, 0)}
-          >
-            <div className="what-border1">
-              <svg height="100%">
-                <line
-                  x1="0"
-                  y1="0"
-                  x2="100%"
-                  y2="0"
-                  stroke="white"
-                  strokeWidth="2"
-                  strokeDasharray="6,6"
-                />
-                <line
-                  x1="0"
-                  y1="100%"
-                  x2="100%"
-                  y2="100%"
-                  stroke="white"
-                  strokeWidth="2"
-                  strokeDasharray="6,6"
-                />
-              </svg>
-            </div>
-            <div className="what-corner"></div>
-
-            <div className="what-content-in">
-              <h3>{config.skills.develop.title}</h3>
-              <h4>{config.skills.develop.description}</h4>
-              <p>
-                {config.skills.develop.details}
-              </p>
-              <h5>Skillset & tools</h5>
-              <div className="what-content-flex">
-                {config.skills.develop.tools.map((tool, index) => (
-                  <div key={index} className="what-tags">{tool}</div>
-                ))}
+        <div className="what-box-in" ref={cards}>
+          <div className="what-border2" aria-hidden="true"><svg width="100%" height="100%"><line x1="0" y1="0" x2="0" y2="100%" stroke="white" strokeWidth="2" strokeDasharray="7,7"/><line x1="100%" y1="0" x2="100%" y2="100%" stroke="white" strokeWidth="2" strokeDasharray="7,7"/></svg></div>
+          {skills.map((skill, index) => (
+            <div key={skill.title} className={`what-content what-noTouch${expanded === index ? ' what-content-active' : ''}${expanded !== null && expanded !== index ? ' what-sibling' : ''}`} onClick={event => {
+              if (window.matchMedia('(hover: none), (pointer: coarse)').matches && !(event.target instanceof Element && event.target.closest('button'))) setExpanded(value => value === index ? null : index);
+            }}>
+              <div className="what-border1" aria-hidden="true"><svg width="100%" height="100%">{index === 0 && <line x1="0" y1="0" x2="100%" y2="0" stroke="white" strokeWidth="2" strokeDasharray="6,6"/>}<line x1="0" y1="100%" x2="100%" y2="100%" stroke="white" strokeWidth="2" strokeDasharray="6,6"/></svg></div>
+              <div className="what-corner" aria-hidden="true"/>
+              <div className="what-content-in">
+                <h3>{skill.title}</h3><h4>{skill.description}</h4><p>{skill.details}</p>
+                <div className="what-details" onTransitionEnd={event => { if (event.propertyName === "grid-template-rows") ScrollTrigger.refresh(); }} id={`what-details-${index}`}><div><h5>Skillset &amp; tools</h5><div className="what-content-flex">{skill.tools.map(tool => <div key={tool} className="what-tags">{tool}</div>)}</div></div></div>
               </div>
-              <div className="what-arrow"></div>
+              <button type="button" className="what-arrow" aria-label={`${expanded === index ? 'Collapse' : 'Expand'} ${skill.title} tools`} aria-expanded={expanded === index} aria-controls={`what-details-${index}`} onClick={() => setExpanded(value => value === index ? null : index)} />
             </div>
-          </div>
-          <div
-            className="what-content what-noTouch"
-            ref={(el) => setRef(el, 1)}
-          >
-            <div className="what-border1">
-              <svg height="100%">
-                <line
-                  x1="0"
-                  y1="100%"
-                  x2="100%"
-                  y2="100%"
-                  stroke="white"
-                  strokeWidth="2"
-                  strokeDasharray="6,6"
-                />
-              </svg>
-            </div>
-            <div className="what-corner"></div>
-            <div className="what-content-in">
-              <h3>{config.skills.design.title}</h3>
-              <h4>{config.skills.design.description}</h4>
-              <p>
-                {config.skills.design.details}
-              </p>
-              <h5>Skillset & tools</h5>
-              <div className="what-content-flex">
-                {config.skills.design.tools.map((tool, index) => (
-                  <div key={index} className="what-tags">{tool}</div>
-                ))}
-              </div>
-              <div className="what-arrow"></div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </div>
   );
 };
-
 export default WhatIDo;
-
-function handleClick(container: HTMLDivElement) {
-  container.classList.toggle("what-content-active");
-  container.classList.remove("what-sibling");
-  if (container.parentElement) {
-    const siblings = Array.from(container.parentElement.children);
-
-    siblings.forEach((sibling) => {
-      if (sibling !== container) {
-        sibling.classList.remove("what-content-active");
-        sibling.classList.toggle("what-sibling");
-      }
-    });
-  }
-}

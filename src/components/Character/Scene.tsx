@@ -26,8 +26,7 @@ const Scene = () => {
     let renderer: THREE.WebGLRenderer;
     try {
       // Actual context creation is the capability test; screen width is only a layout hint.
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !profile.lightweight && window.devicePixelRatio < 2,
-        powerPreference: profile.lightweight ? 'low-power' : 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
     } catch (error) {
       console.warn('WebGL avatar unavailable:', error);
       body.classList.add('avatar-unavailable');
@@ -36,27 +35,31 @@ const Scene = () => {
     }
     const canvas = renderer.domElement;
     canvas.setAttribute('aria-hidden', 'true');
-    let dpr = Math.min(window.devicePixelRatio || 1, profile.maxDpr);
-    let fps = profile.fps;
+    const dpr = Math.min(window.devicePixelRatio || 1, profile.maxDpr);
+    const fps = profile.fps;
     renderer.setPixelRatio(dpr);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
     container.appendChild(canvas);
     const camera = new THREE.PerspectiveCamera(14.5, 1, 0.1, 1000);
-    camera.position.set(0, 13.1, 24.7);
-    camera.zoom = profile.compact ? 0.9 : 1.1;
+    camera.position.set(0, profile.compact ? 13.0 : 13.1, 24.7);
+    camera.zoom = 1.1;
     const resize = () => {
       const { width, height } = container.getBoundingClientRect();
       if (width <= 0 || height <= 0) return;
       camera.aspect = width / height;
-      if (profile.compact) camera.zoom = 0.9 * Math.min(1, camera.aspect);
+      if (profile.compact) {
+        // Frame a roughly 3.25-world-unit-wide portrait. The head stays wide
+        // even on tall, narrow screens; shoulders are intentionally cropped.
+        camera.zoom = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect / 3.25;
+      }
       renderer.setSize(width, height);
       camera.updateProjectionMatrix();
     };
     resize();
-    const light = setLighting(scene, profile.lightweight);
+    const light = setLighting(scene);
     const loader = setCharacter();
-    const progress = profile.compact ? null : setProgress(setLoading);
+    const progress = setProgress(setLoading);
     let stopped = false;
     let ready = false;
     let firstFrame = true;
@@ -75,8 +78,6 @@ const Scene = () => {
     let inView = true;
     let mouse = { x: 0, y: 0 };
     let lastFrame = 0;
-    let lastTick = 0;
-    let slowFrames = 0;
     const landing = document.getElementById('landingDiv');
     const onMouse = (event: MouseEvent) => handleMouseMove(event, (x, y) => { mouse = { x, y }; });
     const onTouch = (event: TouchEvent) => {
@@ -92,7 +93,7 @@ const Scene = () => {
     function stopFrame() {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
-      lastFrame = lastTick = slowFrames = 0;
+      lastFrame = 0;
     }
     function shouldRender() {
       return !stopped && ready && !document.hidden && inView;
@@ -106,15 +107,6 @@ const Scene = () => {
     function animate(now: number) {
       frame = 0;
       if (!shouldRender()) return;
-      if (lastTick && now - lastTick > 42) slowFrames++; else slowFrames = Math.max(0, slowFrames - 1);
-      lastTick = now;
-      if (profile.lightweight && slowFrames > 60 && (dpr > 0.85 || fps > 24)) {
-        dpr = Math.max(0.85, dpr * 0.8);
-        fps = 24;
-        renderer.setPixelRatio(dpr);
-        resize();
-        slowFrames = 0;
-      }
       // Throttle actual draws, not merely animation updates. Clamp elapsed time after tab/scroll pauses.
       const elapsed = lastFrame ? now - lastFrame : 1000 / fps;
       if (elapsed >= 1000 / fps - 2) {
@@ -126,12 +118,12 @@ const Scene = () => {
               headBone.rotation.x = THREE.MathUtils.lerp(headBone.rotation.x, -0.15 - mouse.y * 0.2, 0.12);
             } else handleHeadRotation(headBone, mouse.x, mouse.y, 0.1, 0.2, THREE.MathUtils.lerp);
           }
-          if (screenLight && !profile.lightweight) light.setPointLight(screenLight);
+          if (screenLight && !profile.compact) light.setPointLight(screenLight);
           animations?.mixer.update(Math.min(elapsed / 1000, 0.1));
           renderer.render(scene, camera);
           if (firstFrame) {
             firstFrame = false;
-           container?.classList.add('avatar-ready');
+            container?.classList.add('avatar-ready');
             body.classList.add('avatar-rendered');
           }
         } catch (error) { fail(error); return; }
@@ -170,7 +162,8 @@ const Scene = () => {
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
-     container?.classList.remove('avatar-ready');
+      container?.classList.remove('avatar-ready');
+      if (container) { container.style.removeProperty('visibility'); gsap.set(container, { clearProps: 'transform' }); }
       body.classList.remove('avatar-rendered');
     }
     function fail(error: unknown) {
@@ -210,6 +203,8 @@ const Scene = () => {
     const desktopScroll = () => {
       if (profile.compact) return;
       inView = (document.querySelector('.career-section')?.getBoundingClientRect().top ?? 1) > 0;
+      container.style.visibility = inView ? 'visible' : 'hidden';
+      if (hoverDivRef.current) hoverDivRef.current.style.pointerEvents = window.scrollY < window.innerHeight * 0.65 ? 'auto' : 'none';
       updateVisibility();
     };
     if (!profile.compact) window.addEventListener('scroll', desktopScroll, { passive: true });
@@ -219,17 +214,28 @@ const Scene = () => {
       character = gltf.scene;
       scene.add(character);
       animations = setAnimations(gltf);
+      if (profile.compact) {
+        // GLTFLoader sanitizes Blender names (Plane.004 becomes Plane004).
+        // Hide the computer, screen illumination, keyboard and desk; keep the rig and seat.
+        const deskProps = new Set(["screenlight", "Keyboard", "Plane002", "Plane003", "Plane004"]);
+        character.children.forEach(object => {
+          if (deskProps.has(object.name.replace(/\./g, ""))) object.visible = false;
+        });
+      }
       headBone = character.getObjectByName('spine006') || null;
       screenLight = character.getObjectByName('screenlight') || null;
       if (profile.compact) {
-        setLoading(100); // handles a desktop-to-mobile resize during the intro loader
         animations.startIntro();
         light.turnOnLights();
+        void progress.loaded();
       } else {
         if (hoverDivRef.current) cleanupHover = animations.hover(gltf, hoverDivRef.current);
+        // Fixed canvas is centered by layout, not a CSS translate(-50%).
+        // Reset before GSAP measures so a returning route cannot inherit scroll offsets.
+        gsap.set(container, { x: 0, y: 0, xPercent: 0, yPercent: 0 });
         scrollContext = gsap.context(() => { cleanupTimeline = setCharTimeline(character!, camera); });
         ScrollTrigger.refresh();
-        progress?.loaded().then(() => {
+        progress.loaded().then(() => {
           if (stopped) return;
           introTimer = setTimeout(() => { light.turnOnLights(); animations?.startIntro(); }, 2500);
         });

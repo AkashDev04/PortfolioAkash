@@ -101,3 +101,6 @@ div.resume-button span {
     margin-top: -1.5px;
   }
 }
+
+/* Compact header and hero already provide resume actions; do not overlay page text. */
+@media(max-width:1024px){.icons-section{display:none;}}

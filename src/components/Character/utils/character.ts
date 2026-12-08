@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { DRACOLoader, GLTF, GLTFLoader } from 'three-stdlib';
 
 // Public assets are not fingerprinted by Vite. Change the version when the GLB changes.
-export const MODEL_URL = '/models/character.glb?v=adaptive-v5';
+export const MODEL_URL = '/models/character.glb?v=adaptive-v7';
 
 export function disposeCharacter(root: THREE.Object3D) {
   const geometries = new Set<THREE.BufferGeometry>();
@@ -50,9 +50,6 @@ export default function setCharacter() {
         object.receiveShadow = false;
         // Animated skin bounds can be inaccurate; do not cull individual moving body parts.
         object.frustumCulled = !(object instanceof THREE.SkinnedMesh);
-        for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
-          material.precision = 'mediump';
-        }
       });
       const shirt = gltf.scene.getObjectByName('BODYSHIRT') || gltf.scene.getObjectByName('BODY.SHIRT');
       const replacedMaterials = new Set<THREE.Material>();
