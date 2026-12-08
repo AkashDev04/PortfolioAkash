@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 const Work = () => {
   useEffect(() => {
     const media = gsap.matchMedia();
-    media.add("(min-width: 769px) and (min-height: 570px) and (prefers-reduced-motion: no-preference)", () => {
+    media.add("(min-width: 769px) and (min-height: 740px) and (prefers-reduced-motion: no-preference)", () => {
 
     const distance = () => {
       const track = document.querySelector<HTMLElement>(".work-flex");

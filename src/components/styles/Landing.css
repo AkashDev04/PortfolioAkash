@@ -3,11 +3,8 @@
   display: none;
 }
 
-/* Remove mobile photo and ensure 3D character is always hidden on mobile */
+/* Original mobile layout, extended by the adaptive hero rules at the end. */
 @media only screen and (max-width: 768px) {
-  .character-model {
-    display: none !important;
-  }
 
   .landing-section,
   .landing-container {
@@ -565,3 +562,178 @@ h2.landing-info-h2 {
 @media(min-width:769px) and (max-width:1024px){.landing-intro{top:16%;}.landing-info{bottom:6%;width:90%;text-align:center;display:flex;flex-direction:column;align-items:center;}.landing-info h2{margin-left:0;}.landing-info-h2::after{display:none;}.hero-scroll-cue{display:none;}}
 @media(max-width:768px){.landing-container{padding-top:90px!important;min-height:100svh;height:auto;}.landing-intro{padding-top:20px;margin-bottom:0;}.hero-availability{margin-bottom:10px;}.hero-location{margin-top:9px;}.mobile-photo{max-width:220px;margin:10px auto;}.landing-info{margin-top:0;gap:5px;padding-bottom:35px;}.hero-focus{margin:8px 0 10px;font-size:15px;max-width:330px;}.hero-scroll-cue{display:none;}.hero-actions{justify-content:center;}.landing-info h2.landing-info-h2,.landing-info h2 .landing-h2-info{font-size:29px!important;line-height:1.12!important;}.landing-intro h1{font-size:44px!important;}}
 @media(prefers-reduced-motion:reduce){.avatar-ring,.hero-scroll-cue span{animation:none!important;}}
+
+/* V5: the compact hero has a reserved, in-flow avatar stage. The same GLB
+   renders here, while the desktop fixed scene keeps its original scroll story. */
+.hero-avatar-slot { display: contents; }
+@media (max-width: 1024px) {
+  .landing-section { height: auto !important; min-height: 100svh; }
+  .landing-container {
+    display: flex; flex-direction: column; align-items: center;
+    height: auto !important; min-height: 100svh;
+    padding: 95px 15px 30px !important; box-sizing: border-box;
+    gap: 8px;
+  }
+  .landing-intro, .landing-info {
+    position: relative !important; inset: auto !important;
+    transform: none !important; width: 100% !important;
+    text-align: center; height: auto !important;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .landing-intro { order: 1; padding-top: 0; margin: 0; }
+  .landing-info { order: 3; padding-bottom: 0; margin: 0; }
+  .landing-info h3 { display: block; font-size: 12px; }
+  .hero-avatar-slot {
+    order: 2; display: block; position: relative; isolation: isolate;
+    width: min(100%, 410px); aspect-ratio: 1.16; flex: 0 0 auto;
+    overflow: hidden; margin: 0 auto; pointer-events: none;
+  }
+  .hero-avatar-slot .mobile-photo {
+    display: grid; place-items: center; position: absolute !important;
+    inset: 0 !important; width: 100%; max-width: none; height: 100%;
+    margin: 0; transform: none !important; mask-image: none;
+    -webkit-mask-image: none; z-index: 1;
+    transition: opacity .25s ease;
+  }
+  .hero-avatar-slot .mobile-photo img { width: 62%; max-width: 240px; }
+  .hero-avatar-slot .character-container { position: absolute; inset: 0; z-index: 2; }
+  .hero-avatar-slot .character-model {
+    display: block !important; position: absolute; inset: 0;
+    transform: none; width: 100%; height: 100%; max-height: none;
+    pointer-events: none; overflow: hidden;
+  }
+  .hero-avatar-slot .character-model::before,
+  .hero-avatar-slot .character-model::after,
+  .hero-avatar-slot .character-rim,
+  .hero-avatar-slot .character-hover { display: none; }
+  .hero-avatar-slot .avatar-aura { width: 90%; top: 49%; }
+  .hero-avatar-slot .avatar-ring:nth-child(2) { animation: none; }
+  .hero-avatar-slot .avatar-caption { top: auto; bottom: 5px; font-size: 8px; }
+  .avatar-rendered .hero-avatar-slot .mobile-photo { opacity: 0; }
+  .hero-avatar-slot .character-model:not(.avatar-ready) canvas { opacity: 0; }
+  .avatar-unavailable .hero-avatar-slot .character-model { visibility: hidden; }
+  .hero-actions { justify-content: center; }
+  .hero-scroll-cue { display: none; }
+}
+@media (min-width: 1025px) {
+  .hero-avatar-slot.avatar-static .mobile-photo {
+    display: block; position: absolute; left: 50%; top: 45%;
+    transform: translate(-50%, -50%); width: min(30vw,400px);
+    pointer-events: none;
+  }
+  .hero-avatar-slot.avatar-static .mobile-photo img { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-avatar-slot .mobile-photo { transition: none; }
+  .main-active { animation: none !important; opacity: 1 !important; }
+}
+
+/* V6: a single accessible heading with two independent, gently rolling lines. */
+.landing-info h2.hero-role {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: .04em; width: 100%; margin: 0; text-align: left;
+  letter-spacing: -.045em; font-size: clamp(28px, 3.65vw, 64px);
+  line-height: 1.13; font-weight: 650; text-transform: none;
+  white-space: normal;
+}
+.role-window { display: block; overflow: hidden; height: 1.13em; max-width: 100%; }
+.role-track { display: block; animation: role-roll 9s cubic-bezier(.65,0,.25,1) infinite; }
+.role-track > span { display: block; line-height: 1.13; white-space: nowrap; }
+.role-primary { color: var(--accentColor); }
+.role-secondary .role-track { animation-delay: .11s; }
+@keyframes role-roll { 0%, 87% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+@media (min-width: 1025px) {
+  .landing-info h3 { font-size: clamp(16px, 1.25vw, 20px); line-height: 1.4; }
+  .hero-focus { font-size: clamp(17px, 1.3vw, 20px); max-width: 100%; line-height: 1.5; }
+  .hero-location { font-size: 15px; }
+  .hero-availability, .hero-actions a { font-size: 14px; }
+}
+@media (max-width: 1024px) {
+  .landing-section { padding: 0; width: 100%; max-width: 100%; }
+  .landing-container { width: min(100%, 740px); max-width: 100%; padding: 108px 20px 42px !important; gap: 10px; }
+  .landing-intro, .landing-info { min-width: 0; max-width: 100%; }
+  .landing-intro h1 { font-size: clamp(38px, 10vw, 56px) !important; line-height: 1.05 !important; letter-spacing: -.04em; }
+  .landing-intro h1 br { margin: 0; }
+  .landing-info h2.hero-role { align-items: center; text-align: center; font-size: clamp(32px, 8.2vw, 51px) !important; line-height: 1.13 !important; width: 100%; gap: 0; }
+  .landing-info h3 { font-size: 15px; line-height: 1.4; margin: 0 0 4px; letter-spacing: 0; }
+  .hero-location { font-size: 13px; }
+  .hero-focus { font-size: 16px; line-height: 1.6; margin: 12px auto; max-width: 360px; text-align: center; }
+  .hero-actions { width: 100%; justify-content: center; }
+  .hero-actions a { font-size: 13px; }
+  .hero-availability { white-space: normal; max-width: 100%; text-align: left; }
+  .hero-avatar-slot { width: min(100%, 410px); }
+}
+@media (min-width: 651px) and (max-width: 1024px) { .landing-container { padding-top: 92px !important; } }
+@media (max-width: 350px) { .landing-container { padding-inline: 14px !important; } .hero-actions { gap: 6px; } .hero-actions a { padding: 9px; } }
+@media (prefers-reduced-motion: reduce) { .role-track { animation: none !important; } }
+
+/* V7: camera close-up on mobile, layout-centered desktop canvas. */
+@media (min-width:1025px) {
+  .character-model { left:0; right:0; margin-inline:auto; transform:none; pointer-events:none !important; }
+  .character-hover { pointer-events:auto; }
+}
+@media (max-width:1024px) {
+  .landing-section { padding-inline:0 !important; }
+  .hero-avatar-slot {
+    width:min(100vw,550px); max-width:none;
+    height:clamp(390px,125vw,690px); aspect-ratio:auto;
+    margin:0 auto; flex:none;
+  }
+  .hero-avatar-slot .character-model { left:0; right:0; margin:0; }
+  .hero-avatar-slot .character-model canvas { display:block; width:100%; height:100%; }
+  .hero-avatar-slot .character-model::after {
+    display:block; width:100%; height:23%; bottom:0; left:0; transform:none;
+    background:linear-gradient(to bottom,transparent,var(--backgroundColor)); pointer-events:none;
+  }
+  .hero-avatar-slot .character-rim { display:block; width:75%; height:45%; top:45%; filter:blur(45px); }
+  .hero-avatar-slot .avatar-aura { width:95%; top:48%; }
+  .hero-avatar-slot .avatar-caption { display:none; }
+  .landing-info { position:relative; z-index:10; margin-top:-12px; }
+}
+@media (max-width:350px) { .hero-avatar-slot { height:clamp(350px,115vw,405px); } }
+
+/* V8 — compact first fold only. Keep the desktop design and GPU quality unchanged.
+   The portrait uses the available container width (not 100vw inside padding).
+   Reserve measured space for the fixed header, introduction and complete role. */
+@media (max-width: 1024px) {
+  .landing-container {
+    width: 100%; max-width: 740px; box-sizing: border-box;
+    padding: calc(var(--hero-header-height, 88px) + 12px) 0 30px !important;
+    gap: 6px;
+  }
+  .landing-intro, .landing-info {
+    box-sizing: border-box; flex: none;
+    padding-inline: 16px !important;
+  }
+  .landing-intro { padding-top: 0; margin: 0; }
+  .hero-availability { font-size: 11px; padding: 5px 9px; margin: 0 0 6px; }
+  .landing-intro h2 { font-size: clamp(18px, 4.5vw, 24px); line-height: 1.25; }
+  .landing-intro h1 { font-size: clamp(30px, 8.3vw, 48px) !important; line-height: 1.05 !important; }
+  .hero-location { font-size: 12px; line-height: 1.4; margin: 5px 0 0; }
+  .hero-avatar-slot {
+    align-self: center; width: 100%; max-width: 550px;
+    height: clamp(160px, calc(100vh - var(--hero-header-height, 88px) - var(--hero-fold-content, 194px) - 40px), 650px);
+    height: clamp(160px, calc(100svh - var(--hero-header-height, 88px) - var(--hero-fold-content, 194px) - 40px), 650px);
+    margin: 0; flex: none; overflow: hidden;
+  }
+  .hero-avatar-slot .character-container,
+  .hero-avatar-slot .character-model {
+    inset: 0; width: 100%; height: 100%; max-width: none; margin: 0;
+    transform: none;
+  }
+  .hero-avatar-slot .character-model canvas { display: block; width: 100%; height: 100%; margin: 0; }
+  .landing-info { margin: 0; gap: 4px; padding-bottom: 0; }
+  .landing-info h3 { margin: 0; font-size: 13px; line-height: 1.3; }
+  .landing-info h2.hero-role {
+    font-size: clamp(28px, 7.6vw, 46px) !important;
+    line-height: 1.13 !important;
+  }
+  .hero-focus { margin: 12px auto 8px; }
+}
+/* On shorter phones use one line for the name to preserve the portrait area. */
+@media (max-width: 650px) and (max-height: 700px) {
+  .landing-intro h1 { font-size: clamp(25px, 7.2vw, 34px) !important; }
+  .landing-intro h1 br { display: none !important; }
+  .landing-intro h1 .hero-name-part:last-child { margin-left: .22em; }
+}
+/* Short landscape windows can scroll; do not crush or clip the avatar. */

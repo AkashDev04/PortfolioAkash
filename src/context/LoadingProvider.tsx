@@ -8,6 +8,7 @@ import {
 } from "react";
 import Loading from "../components/Loading";
 
+
 interface LoadingType {
   isLoading: boolean;
   setIsLoading: (state: boolean) => void;
@@ -17,11 +18,7 @@ interface LoadingType {
 export const LoadingContext = createContext<LoadingType | null>(null);
 
 export const LoadingProvider = ({ children }: PropsWithChildren) => {
-  const [isLoading, setIsLoading] = useState(() => {
-    // Skip loading on mobile
-    if (window.innerWidth <= 1024) return false;
-    return true;
-  });
+  const [isLoading, setIsLoading] = useState(true);
   const [loading, updateLoading] = useState(0);
   const setLoading = useCallback((percent: number) => updateLoading(previous => Math.max(previous, Math.min(100, percent))), []);
 
@@ -31,23 +28,14 @@ export const LoadingProvider = ({ children }: PropsWithChildren) => {
     setLoading,
   };
   useEffect(() => {
-    // Auto-start animations on mobile since there's no 3D model
-    if (window.innerWidth <= 1024) {
-      import("../components/utils/initialFX").then((module) => {
-        if (module.initialFX) {
-          setTimeout(() => {
-            if (document.querySelector(".landing-section")) module.initialFX();
-          }, 100);
-        }
-      });
-    }
+    const timer = window.setTimeout(() => setLoading(100), 20000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    if (window.innerWidth <= 1024) return;
-    const timer = window.setTimeout(() => setLoading(100), 12000);
-    return () => window.clearTimeout(timer);
-  }, []);
+    document.documentElement.classList.toggle('portfolio-loading', isLoading);
+    return () => document.documentElement.classList.remove('portfolio-loading');
+  }, [isLoading]);
 
   return (
     <LoadingContext.Provider value={value as LoadingType}>

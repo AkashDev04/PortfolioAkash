@@ -9,11 +9,32 @@ interface ParaElement extends HTMLElement {
 
 gsap.registerPlugin(ScrollTrigger);
 
+export function clearSplitText() {
+  document.querySelectorAll<ParaElement>('.para, .title:not(.what-title)').forEach(element => {
+    element.anim?.scrollTrigger?.kill();
+    element.anim?.revert();
+    element.anim?.kill();
+    element.split?.revert();
+    delete element.anim;
+    delete element.split;
+  });
+}
+
 export default function setSplitText() {
   ScrollTrigger.config({ ignoreMobileResize: true });
-  if (window.innerWidth < 900 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.innerWidth <= 1024) {
+    document.querySelectorAll<ParaElement>('.para, .title:not(.what-title)').forEach(element => {
+      element.classList.add('visible');
+      element.anim = gsap.fromTo(element, { opacity: 0.65, y: 10 }, {
+        opacity: 1, y: 0, duration: 0.4, clearProps: 'opacity,transform',
+        scrollTrigger: { trigger: element, start: 'top 88%', once: true },
+      });
+    });
+    return;
+  }
   const paras: NodeListOf<ParaElement> = document.querySelectorAll(".para");
-  const titles: NodeListOf<ParaElement> = document.querySelectorAll(".title");
+  const titles: NodeListOf<ParaElement> = document.querySelectorAll(".title:not(.what-title)");
 
   const TriggerStart = window.innerWidth <= 1024 ? "top 60%" : "20% 60%";
   const ToggleAction = "play pause resume reverse";

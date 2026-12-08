@@ -361,3 +361,17 @@
     font-size: 18px;
   }
 }
+
+/* Original marquee and welcome transition now run on mobile as well. */
+.loading-screen { inset:0; width:100%; height:100%; overflow:hidden; }
+html.portfolio-loading, html.portfolio-loading body { overflow:hidden !important; overscroll-behavior:none; }
+@media (max-width:768px) {
+  .loading-marquee { font-size:clamp(28px,8vw,50px); }
+  .loading-marquee span { padding-inline:24px; }
+  .loading-marquee span::before { width:10px; height:10px; }
+  .loading-header { padding:18px 0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .loaderGame-in,.loaderGame-ball,.loading-box { animation:none; }
+  .loading-wrap,.loading-content2,.loading-container { transition-duration:.1s; }
+}

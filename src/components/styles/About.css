@@ -116,3 +116,18 @@
 @media(min-width:1025px){.about-recruiter{width:min(49%,700px);padding:35px 20px 35px 0;}.about-section{min-height:650px;}.about-recruiter h2{margin-bottom:12px;}}
 @media(max-width:1024px){.about-recruiter{width:min(100%,720px);padding:60px 0;}.about-section{justify-content:center;}}
 @media(min-width:1025px) and (max-height:760px){.about-recruiter{padding:20px 0;}.about-principles>div{padding:7px 0;}.about-recruiter h2{font-size:38px;}.about-recruiter p.about-lead{font-size:22px;}.about-recruiter p.about-copy{font-size:15px;margin-bottom:12px;}}
+
+/* Readable content without changing the desktop avatar composition. */
+@media (min-width:1025px) {
+  .about-recruiter p.about-copy { font-size:clamp(16px,1.2vw,19px); }
+  .about-principles h4 { font-size:16px; }
+  .about-principles p { font-size:15px; }
+}
+@media (max-width:1024px) {
+  .about-section { width:min(calc(100% - 40px),720px); align-items:flex-start; }
+  .about-recruiter { max-width:100%; width:100%; padding:54px 0; }
+  .about-recruiter p.about-copy { font-size:16px; }
+  .about-principles > div { grid-template-columns:25px minmax(0,1fr); gap:10px; }
+  .about-principles p { font-size:15px; }
+  .about-recruiter h2 { overflow-wrap:anywhere; }
+}
