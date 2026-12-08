@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import Loading from "../components/Loading";
+import { prefersStaticAvatar } from "../components/Character/utils/renderProfile";
 
 interface LoadingType {
   isLoading: boolean;
@@ -19,7 +20,7 @@ export const LoadingContext = createContext<LoadingType | null>(null);
 export const LoadingProvider = ({ children }: PropsWithChildren) => {
   const [isLoading, setIsLoading] = useState(() => {
     // Skip loading on mobile
-    if (window.innerWidth <= 1024) return false;
+    if (window.innerWidth <= 1024 || prefersStaticAvatar()) return false;
     return true;
   });
   const [loading, updateLoading] = useState(0);
@@ -30,19 +31,6 @@ export const LoadingProvider = ({ children }: PropsWithChildren) => {
     setIsLoading,
     setLoading,
   };
-  useEffect(() => {
-    // Auto-start animations on mobile since there's no 3D model
-    if (window.innerWidth <= 1024) {
-      import("../components/utils/initialFX").then((module) => {
-        if (module.initialFX) {
-          setTimeout(() => {
-            if (document.querySelector(".landing-section")) module.initialFX();
-          }, 100);
-        }
-      });
-    }
-  }, []);
-
   useEffect(() => {
     if (window.innerWidth <= 1024) return;
     const timer = window.setTimeout(() => setLoading(100), 12000);

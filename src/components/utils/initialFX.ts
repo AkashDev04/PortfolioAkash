@@ -9,7 +9,17 @@ export function initialFX() {
   }
   const main = document.querySelector("main");
   if (!main || main.classList.contains("main-active")) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.body.style.backgroundColor = '#0b080c';
+    return;
+  }
   main.classList.add("main-active");
+  if (window.innerWidth <= 1024) {
+    // Animate whole elements rather than splitting every character on smaller devices.
+    gsap.fromTo('.landing-intro, .landing-info, .hero-avatar-slot',
+      { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, clearProps: 'opacity,transform' });
+    return;
+  }
   gsap.to("body", {
     backgroundColor: "#0b080c",
     duration: 0.5,

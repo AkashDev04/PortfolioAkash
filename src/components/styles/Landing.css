@@ -3,11 +3,8 @@
   display: none;
 }
 
-/* Remove mobile photo and ensure 3D character is always hidden on mobile */
+/* Original mobile layout, extended by the adaptive hero rules at the end. */
 @media only screen and (max-width: 768px) {
-  .character-model {
-    display: none !important;
-  }
 
   .landing-section,
   .landing-container {
@@ -565,3 +562,68 @@ h2.landing-info-h2 {
 @media(min-width:769px) and (max-width:1024px){.landing-intro{top:16%;}.landing-info{bottom:6%;width:90%;text-align:center;display:flex;flex-direction:column;align-items:center;}.landing-info h2{margin-left:0;}.landing-info-h2::after{display:none;}.hero-scroll-cue{display:none;}}
 @media(max-width:768px){.landing-container{padding-top:90px!important;min-height:100svh;height:auto;}.landing-intro{padding-top:20px;margin-bottom:0;}.hero-availability{margin-bottom:10px;}.hero-location{margin-top:9px;}.mobile-photo{max-width:220px;margin:10px auto;}.landing-info{margin-top:0;gap:5px;padding-bottom:35px;}.hero-focus{margin:8px 0 10px;font-size:15px;max-width:330px;}.hero-scroll-cue{display:none;}.hero-actions{justify-content:center;}.landing-info h2.landing-info-h2,.landing-info h2 .landing-h2-info{font-size:29px!important;line-height:1.12!important;}.landing-intro h1{font-size:44px!important;}}
 @media(prefers-reduced-motion:reduce){.avatar-ring,.hero-scroll-cue span{animation:none!important;}}
+
+/* V5: the compact hero has a reserved, in-flow avatar stage. The same GLB
+   renders here, while the desktop fixed scene keeps its original scroll story. */
+.hero-avatar-slot { display: contents; }
+@media (max-width: 1024px) {
+  .landing-section { height: auto !important; min-height: 100svh; }
+  .landing-container {
+    display: flex; flex-direction: column; align-items: center;
+    height: auto !important; min-height: 100svh;
+    padding: 95px 15px 30px !important; box-sizing: border-box;
+    gap: 8px;
+  }
+  .landing-intro, .landing-info {
+    position: relative !important; inset: auto !important;
+    transform: none !important; width: 100% !important;
+    text-align: center; height: auto !important;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .landing-intro { order: 1; padding-top: 0; margin: 0; }
+  .landing-info { order: 3; padding-bottom: 0; margin: 0; }
+  .landing-info h3 { display: block; font-size: 12px; }
+  .hero-avatar-slot {
+    order: 2; display: block; position: relative; isolation: isolate;
+    width: min(100%, 410px); aspect-ratio: 1.16; flex: 0 0 auto;
+    overflow: hidden; margin: 0 auto; pointer-events: none;
+  }
+  .hero-avatar-slot .mobile-photo {
+    display: grid; place-items: center; position: absolute !important;
+    inset: 0 !important; width: 100%; max-width: none; height: 100%;
+    margin: 0; transform: none !important; mask-image: none;
+    -webkit-mask-image: none; z-index: 1;
+    transition: opacity .25s ease;
+  }
+  .hero-avatar-slot .mobile-photo img { width: 62%; max-width: 240px; }
+  .hero-avatar-slot .character-container { position: absolute; inset: 0; z-index: 2; }
+  .hero-avatar-slot .character-model {
+    display: block !important; position: absolute; inset: 0;
+    transform: none; width: 100%; height: 100%; max-height: none;
+    pointer-events: none; overflow: hidden;
+  }
+  .hero-avatar-slot .character-model::before,
+  .hero-avatar-slot .character-model::after,
+  .hero-avatar-slot .character-rim,
+  .hero-avatar-slot .character-hover { display: none; }
+  .hero-avatar-slot .avatar-aura { width: 90%; top: 49%; }
+  .hero-avatar-slot .avatar-ring:nth-child(2) { animation: none; }
+  .hero-avatar-slot .avatar-caption { top: auto; bottom: 5px; font-size: 8px; }
+  .avatar-rendered .hero-avatar-slot .mobile-photo { opacity: 0; }
+  .hero-avatar-slot .character-model:not(.avatar-ready) canvas { opacity: 0; }
+  .avatar-unavailable .hero-avatar-slot .character-model { visibility: hidden; }
+  .hero-actions { justify-content: center; }
+  .hero-scroll-cue { display: none; }
+}
+@media (min-width: 1025px) {
+  .hero-avatar-slot.avatar-static .mobile-photo {
+    display: block; position: absolute; left: 50%; top: 45%;
+    transform: translate(-50%, -50%); width: min(30vw,400px);
+    pointer-events: none;
+  }
+  .hero-avatar-slot.avatar-static .mobile-photo img { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-avatar-slot .mobile-photo { transition: none; }
+  .main-active { animation: none !important; opacity: 1 !important; }
+}

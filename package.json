@@ -7,7 +7,9 @@
     "dev": "vite --host",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify:assets": "node scripts/verify-avatar.mjs",
+    "prebuild": "npm run verify:assets"
   },
   "dependencies": {
     "@react-three/cannon": "^6.6.0",

@@ -12,66 +12,102 @@ import TechStackNew from "./TechStackNew";
 import CallToAction from "./CallToAction";
 import BeyondCode from "./BeyondCode";
 import { setAllTimeline } from "./utils/GsapScroll";
-import setSplitText from "./utils/splitText";
+import setSplitText, { clearSplitText } from "./utils/splitText";
+import gsap from "gsap";
+import { useLoading } from "../context/LoadingProvider";
+import { compactQuery, reducedMotionQuery, deviceHints, prefersStaticAvatar } from "./Character/utils/renderProfile";
+import { initialFX } from "./utils/initialFX";
 
 const MainContainer = ({ children }: PropsWithChildren) => {
-  const [isDesktopView, setIsDesktopView] = useState<boolean>(
-    window.innerWidth > 1024
-  );
-  const [isMobile] = useState<boolean>(window.innerWidth <= 768);
+  const [compact, setCompact] = useState(() => window.matchMedia(compactQuery).matches);
+  const [staticAvatar, setStaticAvatar] = useState(prefersStaticAvatar);
   const [shouldRenderCharacter, setShouldRenderCharacter] = useState(false);
+  const { isLoading, setLoading } = useLoading();
 
   useEffect(() => {
-    const resizeHandler = () => {
-      setSplitText();
-      setIsDesktopView(window.innerWidth > 1024);
+    const layout = window.matchMedia(compactQuery);
+    const motion = window.matchMedia(reducedMotionQuery);
+    const connection = deviceHints().connection;
+    const update = () => {
+      setCompact(layout.matches);
+      setStaticAvatar(prefersStaticAvatar());
     };
-    resizeHandler();
-    const careerTimeline = setAllTimeline();
-    window.addEventListener("resize", resizeHandler);
+    layout.addEventListener('change', update);
+    motion.addEventListener('change', update);
+    connection?.addEventListener('change', update);
+    update();
     return () => {
-      window.removeEventListener("resize", resizeHandler);
-      careerTimeline.scrollTrigger?.kill();
-      careerTimeline.kill();
+      layout.removeEventListener('change', update);
+      motion.removeEventListener('change', update);
+      connection?.removeEventListener('change', update);
     };
   }, []);
 
   useEffect(() => {
-    if (window.innerWidth <= 1024) return;
-
-    let timeoutId: ReturnType<typeof setTimeout> | undefined;
-    let idleId: number | undefined;
-    const win = window as Window & {
-      requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
-      cancelIdleCallback?: (handle: number) => void;
-    };
-
-    const mountCharacter = () => setShouldRenderCharacter(true);
-
-    if (typeof win.requestIdleCallback === "function") {
-      idleId = win.requestIdleCallback(mountCharacter, { timeout: 1500 });
-    } else {
-      timeoutId = setTimeout(mountCharacter, 1200);
+    if (staticAvatar) {
+      setShouldRenderCharacter(false);
+      setLoading(100);
+      return;
     }
+    const mount = () => setShouldRenderCharacter(true);
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(mount, { timeout: compact ? 1000 : 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(mount, compact ? 300 : 1200);
+    return () => window.clearTimeout(timer);
+  }, [staticAvatar, compact, setLoading]);
 
+  useEffect(() => {
+    const reduced = window.matchMedia(reducedMotionQuery);
+    let context: gsap.Context | undefined;
+    let timer: number | undefined;
+    const rebuild = () => {
+      context?.revert();
+      clearSplitText();
+      if (!reduced.matches) {
+        context = gsap.context(() => { setAllTimeline(); });
+        setSplitText();
+      }
+    };
+    const resize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(rebuild, 180);
+    };
+    // Ignore mobile browser chrome height changes; rebuild only on width changes.
+    let lastWidth = window.innerWidth;
+    const widthChange = () => {
+      if (lastWidth === window.innerWidth) return;
+      lastWidth = window.innerWidth;
+      resize();
+    };
+    rebuild();
+    window.addEventListener('resize', widthChange);
+    reduced.addEventListener('change', rebuild);
     return () => {
-      if (idleId !== undefined && typeof win.cancelIdleCallback === "function") {
-        win.cancelIdleCallback(idleId);
-      }
-      if (timeoutId !== undefined) {
-        clearTimeout(timeoutId);
-      }
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', widthChange);
+      reduced.removeEventListener('change', rebuild);
+      context?.revert();
+      clearSplitText();
     };
   }, []);
 
+  useEffect(() => {
+    if (isLoading) return;
+    const timer = window.setTimeout(initialFX, 50);
+    return () => window.clearTimeout(timer);
+  }, [isLoading]);
+
+  const avatar = !staticAvatar && shouldRenderCharacter ? children : null;
   return (
     <div className="container-main">
-      <Cursor />
+      {!compact && !staticAvatar && <Cursor />}
       <Navbar />
       <SocialIcons />
-      {isDesktopView && !isMobile && shouldRenderCharacter && children}
+      {!compact && avatar}
       <div className="container-main">
-        <Landing />
+        <Landing staticAvatar={staticAvatar}>{compact ? avatar : null}</Landing>
         <About />
         <WhatIDo />
         <Career />
