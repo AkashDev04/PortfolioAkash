@@ -26,9 +26,9 @@ export const config = {
   developer: { name: 'Akash', fullName: 'Akash Kurbeti', title: 'Full Stack Software Developer' },
   social: { location: 'Kolhapur, Maharashtra, India' },
   contact: {
-    email: 'akashkurbeti@gmail.com', github: 'https://github.com/Akashkurbeti',
+    email: 'akashkurbeti@gmail.com', github: 'https://github.com/AkashDev04',
     linkedin: 'https://www.linkedin.com/in/akash-kurbeti-89963a284/',
-    leetcode: 'https://leetcode.com/u/Akash_6739/', resume: '/Akash-Kurbeti-Resume.pdf',
+    leetcode: 'https://leetcode.com/u/AkashLeet04/', resume: '/Akash-Kurbeti-Resume.pdf',
   },
   about: {
     title: 'About me',
