@@ -27,7 +27,7 @@ export const config = {
   social: { location: 'Kolhapur, Maharashtra, India' },
   contact: {
     email: 'akashkurbeti@gmail.com', github: 'https://github.com/AkashDev04',
-    linkedin: 'https://www.linkedin.com/in/akash-kurbeti-89963a284/',
+    linkedin: 'https://www.linkedin.com/in/akashkurbeti/',
     leetcode: 'https://leetcode.com/u/AkashLeet04/', resume: '/Akash-Kurbeti-Resume.pdf',
   },
   about: {
